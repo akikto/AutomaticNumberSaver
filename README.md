@@ -21,7 +21,27 @@ cd android
 
 Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-For Play Store, use Android Studio: Build > Generate Signed App Bundle / APK.
+## Automatic builds (GitHub Actions)
+
+Every push to `main` runs `.github/workflows/android-build.yml`:
+
+- `debug-apk-N`: debug APK for testing on a phone (always built)
+- `play-store-release-N`: signed AAB and APK for Play Store (built only when the
+  signing secrets below exist)
+
+Download them from the Actions tab: open the run, then Artifacts.
+The run number N is used as the versionCode, so each upload to Play is higher.
+
+Repository secrets (Settings > Secrets and variables > Actions):
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | The upload keystore (.jks) encoded as base64 |
+| `KEYSTORE_PASSWORD` | Keystore password |
+| `KEY_ALIAS` | Key alias |
+| `KEY_PASSWORD` | Key password |
+
+Never commit the .jks file or its passwords.
 
 ## History
 

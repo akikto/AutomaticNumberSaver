@@ -2,6 +2,10 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'com.google.devtools.ksp'
 
+// Release signing values come from environment variables (set by the GitHub workflow).
+// Without them, release builds are left unsigned.
+def releaseStoreFile = System.getenv("ANS_KEYSTORE_FILE")
+
 android {
     namespace = "com.tiston.automaticnumbersaver"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -9,7 +13,8 @@ android {
         applicationId "com.tiston.automaticnumbersaver"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // The GitHub workflow passes its run number so that every build gets a higher code.
+        versionCode((System.getenv("ANS_VERSION_CODE") ?: "1").toInteger())
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -18,8 +23,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseStoreFile) {
+                storeFile file(releaseStoreFile)
+                storePassword System.getenv("ANS_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANS_KEY_ALIAS")
+                keyPassword System.getenv("ANS_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseStoreFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
