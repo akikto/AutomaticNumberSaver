@@ -1,5 +1,5 @@
 {
-  "name": "my-medical-phone-diary",
+  "name": "automatic-number-saver",
   "version": "1.0.0",
   "description": "Automatic Number Saver - offline Android phone diary (Capacitor + Kotlin + Room)",
   "private": true,

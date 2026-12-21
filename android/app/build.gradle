@@ -3,10 +3,10 @@ apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'com.google.devtools.ksp'
 
 android {
-    namespace = "com.mymedical.phonediary"
+    namespace = "com.tiston.automaticnumbersaver"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.mymedical.phonediary"
+        applicationId "com.tiston.automaticnumbersaver"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
