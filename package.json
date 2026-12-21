@@ -1,0 +1,17 @@
+{
+  "name": "my-medical-phone-diary",
+  "version": "1.0.0",
+  "description": "Automatic Number Saver - offline Android phone diary (Capacitor + Kotlin + Room)",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

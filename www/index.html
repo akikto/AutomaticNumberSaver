@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Automatic Number Saver</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <!-- One sticky block: app bar, search and toolbar stay on top while the list scrolls. -->
+  <div class="sticky-top">
+    <header class="app-bar">
+      <h1>Automatic Number Saver</h1>
+      <div class="app-bar-actions">
+        <button id="btn-backup" class="bar-btn" type="button">Backup</button>
+        <button id="btn-setup" class="bar-btn" type="button">Setup</button>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <input id="search-input" class="search-input" type="search" placeholder="Search by name or number"
+             autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search diary" />
+      <p id="summary" class="summary small">Loading...</p>
+    </div>
+
+    <div class="toolbar">
+      <div id="toolbar-normal" class="toolbar-row">
+        <button id="btn-select-mode" class="tool-btn" type="button">Select</button>
+        <button id="btn-share-all" class="tool-btn" type="button">Share all</button>
+      </div>
+      <div id="toolbar-select" class="toolbar-row" hidden>
+        <span id="selected-count" class="selected-count">0 selected</span>
+        <button id="btn-select-all" class="tool-btn" type="button">Select all</button>
+        <button id="btn-clear" class="tool-btn" type="button">Clear</button>
+        <button id="btn-share-selected" class="tool-btn strong" type="button" disabled>Share</button>
+        <button id="btn-done" class="tool-btn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="content">
+    <section id="permission-banner" class="banner" hidden>
+      <p class="banner-title">Call access is off</p>
+      <p class="small">New incoming numbers cannot be saved until you allow phone and call log access.</p>
+      <button id="btn-banner-setup" class="btn primary" type="button">Open setup</button>
+    </section>
+
+    <ul id="contact-list" class="contact-list"></ul>
+    <p id="empty-state" class="empty muted" hidden></p>
+    <div class="more-wrap"><button id="btn-more" class="btn" type="button" hidden>Load more</button></div>
+  </main>
+
+  <!-- Rename -->
+  <div id="rename-dialog" class="overlay" hidden>
+    <form id="rename-form" class="dialog" novalidate>
+      <h2 class="dialog-title">Rename entry</h2>
+      <label class="small muted" for="rename-input">Name</label>
+      <input id="rename-input" class="text-input" type="text" maxlength="40" autocomplete="off" />
+      <p id="rename-hint" class="small muted"></p>
+      <p id="rename-error" class="error small" hidden></p>
+      <div class="dialog-actions">
+        <button id="rename-cancel" class="btn" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div id="delete-dialog" class="overlay" hidden>
+    <div class="dialog" role="alertdialog">
+      <h2 class="dialog-title">Delete entry?</h2>
+      <p id="delete-text" class="small"></p>
+      <p class="small muted">If this number calls again, it is added as a new entry with a new serial number.</p>
+      <div class="dialog-actions">
+        <button id="delete-cancel" class="btn" type="button">Cancel</button>
+        <button id="delete-confirm" class="btn danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share format -->
+  <div id="format-dialog" class="overlay" hidden>
+    <div class="dialog" role="dialog">
+      <h2 class="dialog-title">Share as</h2>
+      <p id="format-summary" class="small muted"></p>
+      <div id="format-list" class="stack">
+        <button class="btn left" type="button" data-format="vcf">VCF (contacts file)</button>
+        <button class="btn left" type="button" data-format="csv">CSV (spreadsheet)</button>
+        <button class="btn left" type="button" data-format="txt">Plain text</button>
+        <button class="btn left" type="button" data-format="all">All three files</button>
+      </div>
+      <div class="dialog-actions"><button id="format-cancel" class="btn" type="button">Cancel</button></div>
+    </div>
+  </div>
+
+  <!-- Backup and restore -->
+  <div id="backup-dialog" class="overlay" hidden>
+    <div class="dialog" role="dialog">
+      <h2 class="dialog-title">Backup and restore</h2>
+      <p class="note small">
+        The backup file contains your customers' phone numbers and is not encrypted.
+        Save it only in places you trust, and think before you send it to anyone.
+      </p>
+      <div class="stack">
+        <button id="btn-create-backup" class="btn primary" type="button">Create backup</button>
+        <p class="small muted">Saves every number and name to one file. You choose where: this phone, Google Drive and so on.</p>
+        <button id="btn-restore" class="btn" type="button">Restore from backup</button>
+        <p class="small muted">Choose a backup file. Numbers already in the diary are not duplicated.</p>
+      </div>
+      <div class="dialog-actions"><button id="backup-close" class="btn" type="button">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Restore: confirm, then result -->
+  <div id="restore-dialog" class="overlay" hidden>
+    <div class="dialog" role="dialog">
+      <h2 id="restore-title" class="dialog-title">Restore backup?</h2>
+      <p id="restore-text" class="small"></p>
+      <ul id="restore-result" class="result-list" hidden></ul>
+      <div class="dialog-actions">
+        <button id="restore-cancel" class="btn" type="button">Cancel</button>
+        <button id="restore-confirm" class="btn primary" type="button">Restore</button>
+        <button id="restore-done" class="btn primary" type="button" hidden>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup / permissions / battery -->
+  <div id="setup-dialog" class="overlay" hidden>
+    <div class="dialog tall" role="dialog">
+      <h2 class="dialog-title">Setup</h2>
+
+      <section class="setup-block">
+        <h3>1. Call access</h3>
+        <p class="small muted">Needed to see the number of incoming calls, even when the app is closed.</p>
+        <dl class="stats">
+          <div><dt>Phone state</dt><dd id="perm-phone">-</dd></div>
+          <div><dt>Call log</dt><dd id="perm-calllog">-</dd></div>
+        </dl>
+        <button id="btn-allow" class="btn primary" type="button">Allow call access</button>
+        <div id="restricted-help" class="small muted help" hidden>
+          Still "Not granted" on Android 13 or newer? Because this app was installed from a file,
+          Android may block the permission. Tap <b>Open App info</b>, then the three-dot menu at the top right,
+          choose <b>Allow restricted settings</b>, then come back and tap Allow call access again.
+          <div><button id="btn-app-info" class="btn small-btn" type="button">Open App info</button></div>
+        </div>
+      </section>
+
+      <section class="setup-block">
+        <h3>2. Battery</h3>
+        <p class="small muted">Some phones stop apps in the background and then no calls are caught.</p>
+        <dl class="stats"><div><dt>Battery limits</dt><dd id="battery-state">-</dd></div></dl>
+        <button id="btn-battery" class="btn" type="button">Open battery settings</button>
+        <p id="battery-guide" class="small muted help"></p>
+      </section>
+
+      <section class="setup-block">
+        <h3>3. Good to know</h3>
+        <ul class="tips small muted">
+          <li>Swiping the app away from recent apps is fine. Do not use "Force stop": Android then blocks calls until you open the app again.</li>
+          <li>Open the app once in a while. It also reads the call log each time it opens and every 15 minutes.</li>
+          <li>Only incoming, missed and rejected calls are saved. Outgoing calls are not.</li>
+        </ul>
+      </section>
+
+      <div class="dialog-actions"><button id="setup-close" class="btn primary" type="button">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Capacitor runtime (provides Capacitor.registerPlugin). Copied from node_modules/@capacitor/core/dist/capacitor.js -->
+  <script src="js/capacitor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

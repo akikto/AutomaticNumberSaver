@@ -1,0 +1,8 @@
+{
+	"appId": "com.mymedical.phonediary",
+	"appName": "Automatic Number Saver",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	}
+}
