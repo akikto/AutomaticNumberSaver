@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.result.ActivityResult
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.getcapacitor.JSArray
@@ -397,6 +398,12 @@ class DiaryNativePlugin : Plugin() {
         }
     }
 
+    private fun appVersionCode(): Long = try {
+        PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
+    } catch (e: Exception) {
+        0L
+    }
+
     private fun appVersionName(): String = try {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
     } catch (e: Exception) {
@@ -412,7 +419,21 @@ class DiaryNativePlugin : Plugin() {
         result.put("batteryExempt", pm?.isIgnoringBatteryOptimizations(context.packageName) == true)
         result.put("sdkInt", Build.VERSION.SDK_INT)
         result.put("manufacturer", Build.MANUFACTURER ?: "")
+        result.put("appVersion", appVersionName())
+        result.put("buildNumber", appVersionCode())
         call.resolve(result)
+    }
+
+    @PluginMethod
+    fun openEmail(call: PluginCall) {
+        val email = (call.getString("email", "") ?: "").trim()
+        if (!EMAIL_REGEX.matches(email)) {
+            call.reject("Invalid email address.")
+            return
+        }
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
+            .putExtra(Intent.EXTRA_SUBJECT, "Automatic Number Saver")
+        launch(call, intent, "No email app found on this device.")
     }
 
     @PluginMethod
@@ -576,6 +597,7 @@ class DiaryNativePlugin : Plugin() {
         private const val MAX_EXPORT_AGE_MS = 60 * 60 * 1000L
         private const val DEFAULT_PAGE_SIZE = 50
         private const val MAX_LIMIT = 10_000
+        private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         private val PHONE_REGEX = Regex("^\\+[0-9]{7,15}$")
         private val WHATSAPP_PACKAGES = listOf("com.whatsapp", "com.whatsapp.w4b")
     }

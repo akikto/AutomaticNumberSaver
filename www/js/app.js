@@ -5,6 +5,7 @@
   var SEARCH_DEBOUNCE_MS = 250;
   var REFRESH_DEBOUNCE_MS = 200;
   var SETUP_SEEN_KEY = "setupSeen";
+  var CONTACT_EMAIL = "intor.kol@gmail.com";
 
   var byId = function (id) { return document.getElementById(id); };
 
@@ -513,6 +514,10 @@
     battery.textContent = status.batteryExempt ? "No limits" : "Not set";
     battery.className = status.batteryExempt ? "ok" : "error";
 
+    if (status.appVersion) {
+      byId("app-version").textContent = "v" + status.appVersion + (status.buildNumber ? " (build " + status.buildNumber + ")" : "");
+    }
+
     var guide = BATTERY_GUIDES.find(function (g) { return g.match.test(status.manufacturer || ""); });
     byId("battery-guide").textContent = guide ? guide.text : "";
   }
@@ -555,6 +560,11 @@
     } catch (err) {
       showToast(errorText(err), "error");
     }
+  }
+
+  async function onContactClick(event) {
+    event.preventDefault();
+    try { await plugin.openEmail({ email: CONTACT_EMAIL }); } catch (err) { showToast(errorText(err), "error"); }
   }
 
   async function onAppInfoClick() {
@@ -651,6 +661,7 @@
     byId("btn-allow").addEventListener("click", onAllowClick);
     byId("btn-battery").addEventListener("click", onBatteryClick);
     byId("btn-app-info").addEventListener("click", onAppInfoClick);
+    byId("contact-email").addEventListener("click", onContactClick);
 
     // A tap on the dark area outside a dialog closes it (except while a restore is waiting for a choice).
     document.querySelectorAll(".overlay").forEach(function (overlay) {

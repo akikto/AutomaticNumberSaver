@@ -217,6 +217,9 @@ body.selecting .contact-actions { display: none; }
 .setup-block h3 { margin: 0 0 4px; font-size: 16px; }
 .help { line-height: 1.5; margin-top: 10px; }
 .tips { margin: 6px 0 0; padding-left: 18px; line-height: 1.55; }
+.about { text-align: center; }
+.about-logo { display: block; width: 70%; max-width: 240px; height: auto; margin: 10px auto 4px; }
+.about-link { color: var(--blue); font-weight: 600; text-decoration: none; }
 
 .stats { margin: 8px 0 12px; }
 .stats div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
